@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>草酸钙沉淀溶解平衡微观动画</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #e74c3c;
+            --success-color: #27ae60;
+            --light-bg: #f8fafc;
+            --dark-text: #2c3e50;
+            --light-text: #ecf0f1;
+            --precipitate-color: #95a5a6;
+            --container-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark-text);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .animation-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: var(--container-shadow);
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .animation-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .upper-section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 30%;
+            background: linear-gradient(to bottom, #e3f2fd, #bbdefb);
+            transition: bottom 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-bottom: 3px solid #90caf9;
+            z-index: 2;
+            overflow: hidden;
+        }
+        
+        .water-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.4) 0%, transparent 20%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.3) 0%, transparent 20%),
+                radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.2) 0%, transparent 30%);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        .lower-section {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--precipitate-color), #7b8d93);
+            transition: height 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .precipitate {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--precipitate-color), #7b8d93);
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--light-text);
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.2);
+            border: 3px solid #7b8d93;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .precipitate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), transparent);
+            border-radius: 16px 16px 0 0;
+        }
+        
+        .precipitate::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .dissolve-area, .precipitation-area {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+        }
+        
+        .dissolve-area {
+            left: 0;
+        }
+        
+        .precipitation-area {
+            right: 0;
+        }
+        
+        .process-label {
+            position: absolute;
+            top: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .process-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .dissolve-label {
+            left: 20px;
+            color: var(--primary-color);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .precipitation-label {
+            right: 20px;
+            color: var(--secondary-color);
+            border-right: 4px solid var(--secondary-color);
+        }
+        
+        .ion {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            z-index: 10;
+            animation: float 3s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        
+        .ion:hover {
+            transform: scale(1.3);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            z-index: 15;
+        }
+        
+        .calcium {
+            background: linear-gradient(135deg, var(--primary-color), #2980b9);
+            border: 2px solid #2471a3;
+        }
+        
+        .oxalate {
+            background: linear-gradient(135deg, var(--secondary-color), #c0392b);
+            border: 2px solid #a93226;
+        }
+        
+        .info-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            font-size: 16px;
+            width: 280px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .info-panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .info-title {
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--dark-text);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 12px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .info-item {
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+        
+        .info-item:hover {
+            background: rgba(52, 152, 219, 0.05);
+            border-radius: 8px;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--primary-color), #2980b9);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+        }
+        
+        .btn-reset:hover {
+            box-shadow: 0 7px 15px rgba(149, 165, 166, 0.4);
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+        
+        .legend-item:hover {
+            transform: translateY(-3px);
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .volume-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 5;
+            color: #000; /* 修改为黑色 */
+        }
+        
+        .volume-display {
+            color: #000; /* 修改为黑色 */
+        }
+        
+        .volume-text {
+            color: #000; /* 修改为黑色 */
+        }
+        
+        .status-equilibrium {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .status-dissolving {
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+        
+        .status-precipitating {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            width: 100%;
+            padding: 15px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float-particle 8s infinite ease-in-out;
+        }
+        
+        @keyframes float-particle {
+            0%, 100% { transform: translate(0, 0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translate(100px, 100px); }
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .info-panel {
+                width: 100%;
+                max-width: 500px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .animation-container {
+                height: 500px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 200px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>草酸钙沉淀溶解平衡微观动画</h1>
+        <p class="subtitle">观察草酸钙沉淀与离子之间的动态平衡过程，理解溶解与沉淀的微观机制</p>
+    </div>
+    
+    <div class="main-content">
+        <div class="animation-container">
+            <div class="upper-section" id="upper-section">
+                <div class="water-effect"></div>
+                <div class="particles" id="particles"></div>
+                <div class="dissolve-area">
+                    <div class="process-label dissolve-label">
+                        溶解过程: CaC₂O₄ → Ca²⁺ + C₂O₄²⁻
+                    </div>
+                </div>
+                <div class="precipitation-area">
+                    <div class="process-label precipitation-label">
+                        沉淀过程: Ca²⁺ + C₂O₄²⁻ → CaC₂O₄
+                    </div>
+                </div>
+            </div>
+            <div class="lower-section" id="lower-section">
+                <div class="precipitate" id="precipitate">
+                    草酸钙沉淀 (CaC₂O₄)
+                    <div class="volume-indicator">
+                        <i class="fas fa-chart-area"></i>
+                        <span class="volume-text">沉淀体积:</span> <span id="volume-display" class="volume-display">100</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-title">
+                <i class="fas fa-info-circle"></i>
+                平衡状态信息
+            </div>
+            <div class="info-item">
+                <span class="info-label volume-text">
+                    <i class="fas fa-weight"></i>
+                    沉淀体积:
+                </span>
+                <span class="info-value volume-display" id="precipitate-volume">100</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">
+                    <i class="fas fa-balance-scale"></i>
+                    平衡状态:
+                </span>
+                <span class="info-value" id="equilibrium-status">平衡</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-color" style="background: linear-gradient(135deg, #3498db, #2980b9);"></div>
+            <span>钙离子 (Ca²⁺)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+            <span>草酸根离子 (C₂O₄²⁻)</span>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button id="start-btn">
+            <i class="fas fa-play"></i>
+            开始动画
+        </button>
+        <button id="reset-btn" class="btn-reset">
+            <i class="fas fa-redo"></i>
+            重置
+        </button>
+    </div>
+    
+    <div class="footer">
+        <p>草酸钙沉淀溶解平衡微观模拟 | 化学平衡教学演示</p>
+    </div>
+
+    <script>
+        // 配置参数
+        const config = {
+            dissolveArea: document.querySelector('.dissolve-area'),
+            precipitationArea: document.querySelector('.precipitation-area'),
+            precipitate: document.getElementById('precipitate'),
+            upperSection: document.getElementById('upper-section'),
+            lowerSection: document.getElementById('lower-section'),
+            particlesContainer: document.getElementById('particles'),
+            precipitateVolumeDisplay: document.getElementById('precipitate-volume'),
+            volumeDisplay: document.getElementById('volume-display'),
+            equilibriumStatusDisplay: document.getElementById('equilibrium-status'),
+            startBtn: document.getElementById('start-btn'),
+            resetBtn: document.getElementById('reset-btn'),
+            
+            // 离子大小
+            ionSize: 28,
+            
+            // 初始状态
+            calciumIons: 0,
+            oxalateIons: 0,
+            precipitateVolume: 100,
+            
+            // 动画控制
+            isRunning: false,
+            animationInterval: null,
+            ionMovementInterval: null,
+            
+            // 溶度积常数
+            ksp: 64, // Ksp = [Ca²⁺][C₂O₄²⁻] = 8*8 = 64
+            
+            // 离子对象存储
+            ions: [],
+            
+            // 动画速度
+            animationSpeed: 500,
+            
+            // 离子运动速度
+            ionMovementSpeed: 50,
+            
+            // 是否达到平衡
+            isEquilibrium: false,
+            
+            // 容器总高度
+            containerHeight: 600
+        };
+
+        // 初始化
+        function init() {
+            config.calciumIons = 0;
+            config.oxalateIons = 0;
+            config.precipitateVolume = 100;
+            config.isEquilibrium = false;
+            updateDisplays();
+            clearIons();
+            updatePrecipitateSize();
+            createParticles();
+            
+            if (config.animationInterval) {
+                clearInterval(config.animationInterval);
+                config.animationInterval = null;
+            }
+            
+            if (config.ionMovementInterval) {
+                clearInterval(config.ionMovementInterval);
+                config.ionMovementInterval = null;
+            }
+            
+            config.isRunning = false;
+            config.startBtn.innerHTML = '<i class="fas fa-play"></i> 开始动画';
+        }
+
+        // 创建背景粒子
+        function createParticles() {
+            config.particlesContainer.innerHTML = '';
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // 随机大小
+                const size = Math.random() * 4 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // 随机位置
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                particle.style.left = `${left}%`;
+                particle.style.top = `${top}%`;
+                
+                // 随机动画延迟
+                const delay = Math.random() * 8;
+                particle.style.animationDelay = `${delay}s`;
+                
+                // 随机动画持续时间
+                const duration = Math.random() * 10 + 10;
+                particle.style.animationDuration = `${duration}s`;
+                
+                config.particlesContainer.appendChild(particle);
+            }
+        }
+
+        // 计算离子积 Q
+        function calculateQ() {
+            return config.calciumIons * config.oxalateIons;
+        }
+
+        // 更新显示
+        function updateDisplays() {
+            config.precipitateVolumeDisplay.textContent = config.precipitateVolume;
+            config.volumeDisplay.textContent = config.precipitateVolume;
+            
+            const q = calculateQ();
+            
+            // 更新平衡状态
+            if (q > config.ksp) {
+                config.equilibriumStatusDisplay.textContent = '沉淀生成';
+                config.equilibriumStatusDisplay.className = 'status-precipitating';
+                config.isEquilibrium = false;
+            } else if (q < config.ksp) {
+                config.equilibriumStatusDisplay.textContent = '沉淀溶解';
+                config.equilibriumStatusDisplay.className = 'status-dissolving';
+                config.isEquilibrium = false;
+            } else {
+                config.equilibriumStatusDisplay.textContent = '平衡状态';
+                config.equilibriumStatusDisplay.className = 'status-equilibrium';
+                config.isEquilibrium = true;
+            }
+        }
+
+        // 更新沉淀大小和边界
+        function updatePrecipitateSize() {
+            // 根据沉淀体积计算沉淀区域高度
+            const containerHeight = config.containerHeight;
+            const minHeight = containerHeight * 0.1; // 最小高度为容器高度的10%
+            const maxHeight = containerHeight * 0.5; // 最大高度为容器高度的50%
+            
+            // 使用线性变换计算沉淀区域高度
+            const volumeRatio = config.precipitateVolume / 100;
+            const precipitateHeight = minHeight + (maxHeight - minHeight) * volumeRatio;
+            
+            // 更新沉淀区域高度
+            config.lowerSection.style.height = `${precipitateHeight}px`;
+            
+            // 更新上部区域底部位置
+            config.upperSection.style.bottom = `${precipitateHeight}px`;
+        }
+
+        // 清除所有离子
+        function clearIons() {
+            config.ions.forEach(ion => {
+                if (ion.element && ion.element.parentNode) {
+                    ion.element.parentNode.removeChild(ion.element);
+                }
+            });
+            config.ions = [];
+        }
+
+        // 创建离子
+        function createIon(type, x, y) {
+            const ion = document.createElement('div');
+            ion.className = `ion ${type}`;
+            ion.style.width = `${config.ionSize}px`;
+            ion.style.height = `${config.ionSize}px`;
+            ion.style.left = `${x}px`;
+            ion.style.top = `${y}px`;
+            ion.textContent = type === 'calcium' ? 'Ca²⁺' : 'C₂O₄²⁻';
+            
+            config.upperSection.appendChild(ion);
+            
+            // 存储离子信息
+            const ionObj = {
+                element: ion,
+                type: type,
+                x: x,
+                y: y,
+                moving: false,
+                vx: 0, // 速度向量x分量
+                vy: 0, // 速度向量y分量
+                lastDirectionChange: 0 // 上次方向改变时间
+            };
+            
+            config.ions.push(ionObj);
+            return ionObj;
+        }
+
+        // 溶解过程动画
+        function animateDissolution() {
+            if (config.precipitateVolume <= 10) return;
+            
+            // 计算溶解速率 - 基于Q与Ksp的关系
+            let dissolveRate = 0.3;
+            const q = calculateQ();
+            
+            if (q < config.ksp) {
+                dissolveRate = 0.6; // Q < Ksp，溶解快
+            } else if (q > config.ksp) {
+                dissolveRate = 0.1; // Q > Ksp，溶解慢
+            }
+            
+            // 随机决定是否进行溶解
+            if (Math.random() < dissolveRate) {
+                // 减小体积变化幅度
+                config.precipitateVolume -= 5;
+                config.calciumIons += 1;
+                config.oxalateIons += 1;
+                
+                updateDisplays();
+                updatePrecipitateSize();
+                
+                // 创建溶解动画 - 在左侧区域开始
+                const startX = config.dissolveArea.offsetWidth / 2 - config.ionSize;
+                const startY = config.upperSection.offsetHeight - 60;
+                
+                // 创建钙离子
+                const calcium = createIon('calcium', startX, startY);
+                
+                // 创建草酸根离子
+                const oxalate = createIon('oxalate', startX + config.ionSize + 10, startY);
+                
+                // 动画效果
+                animateIonSeparation(calcium, oxalate);
+            }
+        }
+
+        // 沉淀过程动画
+        function animatePrecipitation() {
+            if (config.calciumIons < 1 || config.oxalateIons < 1) return;
+            
+            // 计算沉淀速率 - 基于Q与Ksp的关系
+            let precipitateRate = 0.3;
+            const q = calculateQ();
+            
+            if (q < config.ksp) {
+                precipitateRate = 0.1; // Q < Ksp，沉淀慢
+            } else if (q > config.ksp) {
+                precipitateRate = 0.6; // Q > Ksp，沉淀快
+            }
+            
+            // 随机决定是否进行沉淀
+            if (Math.random() < precipitateRate) {
+                // 减小体积变化幅度
+                config.precipitateVolume += 5;
+                config.calciumIons -= 1;
+                config.oxalateIons -= 1;
+                
+                updateDisplays();
+                updatePrecipitateSize();
+                
+                // 找到要沉淀的离子 - 现在可以从任何位置选择
+                const calciumIon = findIonByType('calcium');
+                const oxalateIon = findIonByType('oxalate');
+                
+                if (calciumIon && oxalateIon) {
+                    // 停止离子的随机运动
+                    calciumIon.moving = false;
+                    oxalateIon.moving = false;
+                    
+                    // 动画效果 - 在右侧区域结合
+                    animateIonCombination(calciumIon, oxalateIon);
+                }
+            }
+        }
+
+        // 根据类型查找离子
+        function findIonByType(type) {
+            for (let i = 0; i < config.ions.length; i++) {
+                if (config.ions[i].type === type && config.ions[i].moving) {
+                    return config.ions[i];
+                }
+            }
+            return null;
+        }
+
+        // 离子分离动画（溶解）
+        function animateIonSeparation(calcium, oxalate) {
+            // 随机目标位置 - 现在可以在整个上半部
+            const calciumTargetX = Math.random() * (config.upperSection.offsetWidth - config.ionSize);
+            const calciumTargetY = Math.random() * (config.upperSection.offsetHeight / 2);
+            
+            const oxalateTargetX = Math.random() * (config.upperSection.offsetWidth - config.ionSize);
+            const oxalateTargetY = Math.random() * (config.upperSection.offsetHeight / 2);
+            
+            animateIonTo(calcium, calciumTargetX, calciumTargetY, () => {
+                // 开始随机运动
+                calcium.moving = true;
+                setRandomVelocity(calcium);
+            });
+            
+            animateIonTo(oxalate, oxalateTargetX, oxalateTargetY, () => {
+                // 开始随机运动
+                oxalate.moving = true;
+                setRandomVelocity(oxalate);
+            });
+        }
+
+        // 离子结合动画（沉淀）
+        function animateIonCombination(calcium, oxalate) {
+            // 在右侧区域结合
+            const targetX = config.precipitationArea.offsetWidth / 2 + config.dissolveArea.offsetWidth - config.ionSize;
+            const targetY = config.upperSection.offsetHeight - 40;
+            
+            animateIonTo(calcium, targetX, targetY, () => {
+                removeIon(calcium);
+            });
+            
+            animateIonTo(oxalate, targetX + config.ionSize + 10, targetY, () => {
+                removeIon(oxalate);
+            });
+        }
+
+        // 离子移动到指定位置
+        function animateIonTo(ion, targetX, targetY, onComplete) {
+            const startX = parseInt(ion.element.style.left);
+            const startY = parseInt(ion.element.style.top);
+            
+            const dx = targetX - startX;
+            const dy = targetY - startY;
+            
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const duration = Math.max(800, distance * 8);
+            
+            const startTime = performance.now();
+            
+            function step(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // 使用缓动函数使动画更自然
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                
+                ion.element.style.left = `${startX + dx * easeProgress}px`;
+                ion.element.style.top = `${startY + dy * easeProgress}px`;
+                
+                // 更新存储的位置
+                ion.x = startX + dx * easeProgress;
+                ion.y = startY + dy * easeProgress;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else if (onComplete) {
+                    onComplete();
+                }
+            }
+            
+            requestAnimationFrame(step);
+        }
+
+        // 移除离子
+        function removeIon(ion) {
+            const index = config.ions.indexOf(ion);
+            if (index !== -1) {
+                config.ions.splice(index, 1);
+            }
+            if (ion.element && ion.element.parentNode) {
+                ion.element.parentNode.removeChild(ion.element);
+            }
+        }
+
+        // 为离子设置随机速度
+        function setRandomVelocity(ion) {
+            // 更随机的速度向量
+            const speed = 0.5 + Math.random() * 1.5; // 随机速度
+            const angle = Math.random() * Math.PI * 2; // 随机方向
+            
+            ion.vx = Math.cos(angle) * speed;
+            ion.vy = Math.sin(angle) * speed;
+            ion.lastDirectionChange = Date.now();
+        }
+
+        // 移动所有游离离子
+        function moveIons() {
+            const now = Date.now();
+            
+            config.ions.forEach(ion => {
+                if (!ion.moving) return;
+                
+                // 随机改变方向（更频繁）
+                if (now - ion.lastDirectionChange > 500 + Math.random() * 1000) {
+                    setRandomVelocity(ion);
+                }
+                
+                // 整个上半部都是运动区域
+                const minX = 0;
+                const maxX = config.upperSection.offsetWidth - config.ionSize;
+                const minY = 0;
+                const maxY = config.upperSection.offsetHeight - config.ionSize;
+                
+                // 更新位置
+                ion.x += ion.vx;
+                ion.y += ion.vy;
+                
+                // 边界碰撞检测和反弹
+                if (ion.x < minX || ion.x > maxX) {
+                    ion.vx = -ion.vx;
+                    ion.x = Math.max(minX, Math.min(maxX, ion.x));
+                    ion.lastDirectionChange = now;
+                }
+                
+                if (ion.y < minY || ion.y > maxY) {
+                    ion.vy = -ion.vy;
+                    ion.y = Math.max(minY, Math.min(maxY, ion.y));
+                    ion.lastDirectionChange = now;
+                }
+                
+                // 随机扰动（增加更多无序性）
+                if (Math.random() < 0.1) {
+                    ion.vx += (Math.random() - 0.5) * 0.5;
+                    ion.vy += (Math.random() - 0.5) * 0.5;
+                    
+                    // 限制最大速度
+                    const speed = Math.sqrt(ion.vx * ion.vx + ion.vy * ion.vy);
+                    if (speed > 3) {
+                        ion.vx = (ion.vx / speed) * 3;
+                        ion.vy = (ion.vy / speed) * 3;
+                    }
+                }
+                
+                // 更新元素位置
+                ion.element.style.left = `${ion.x}px`;
+                ion.element.style.top = `${ion.y}px`;
+            });
+        }
+
+        // 开始/停止动画
+        function toggleAnimation() {
+            if (config.isRunning) {
+                clearInterval(config.animationInterval);
+                clearInterval(config.ionMovementInterval);
+                config.animationInterval = null;
+                config.ionMovementInterval = null;
+                config.isRunning = false;
+                config.startBtn.innerHTML = '<i class="fas fa-play"></i> 开始动画';
+                
+                // 停止所有离子的运动
+                config.ions.forEach(ion => {
+                    ion.moving = false;
+                });
+            } else {
+                config.animationInterval = setInterval(() => {
+                    animateDissolution();
+                    animatePrecipitation();
+                }, config.animationSpeed);
+                
+                config.ionMovementInterval = setInterval(moveIons, config.ionMovementSpeed);
+                config.isRunning = true;
+                config.startBtn.innerHTML = '<i class="fas fa-pause"></i> 停止动画';
+                
+                // 启动所有游离离子的运动
+                config.ions.forEach(ion => {
+                    if (!ion.moving) {
+                        ion.moving = true;
+                        setRandomVelocity(ion);
+                    }
+                });
+            }
+        }
+
+        // 事件监听
+        config.startBtn.addEventListener('click', toggleAnimation);
+        config.resetBtn.addEventListener('click', init);
+
+        // 初始化
+        init();
+    </script>
+</body>
+</html>
